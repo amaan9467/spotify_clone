@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify - Music for Everyone</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --spotify-green: #1db954;
+            --spotify-black: #191414;
+            --spotify-dark-gray: #121212;
+            --spotify-gray: #282828;
+            --spotify-light-gray: #b3b3b3;
+            --spotify-white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Circular', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--spotify-black);
+            color: var(--spotify-white);
+            line-height: 1.6;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1050;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-custom.scrolled {
+            background-color: var(--spotify-black);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--spotify-white) !important;
+        }
+
+        .navbar-brand i {
+            color: var(--spotify-green);
+            margin-right: 10px;
+        }
+
+        .navbar-nav .nav-link {
+            color: var(--spotify-white) !important;
+            font-weight: 500;
+            margin: 0 15px;
+            transition: color 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: var(--spotify-green) !important;
+        }
+
+        .btn-spotify {
+            background-color: var(--spotify-green);
+            color: var(--spotify-black);
+            border: none;
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-spotify:hover {
+            background-color: #1ed760;
+            transform: scale(1.05);
+            color: var(--spotify-black);
+        }
+
+        .btn-outline-spotify {
+            border: 2px solid var(--spotify-white);
+            color: var(--spotify-white);
+            background: transparent;
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: bold;
+            margin-right: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-spotify:hover {
+            background-color: var(--spotify-white);
+            color: var(--spotify-black);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, #1db954 0%, #191414 50%, #1db954 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1920&h=1080&fit=crop&crop=center') center/cover;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-content p {
+            font-size: 1.4rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .floating-music-notes {
+            position: absolute;
+            font-size: 2rem;
+            color: var(--spotify-green);
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .note-1 { top: 20%; left: 10%; animation-delay: 0s; }
+        .note-2 { top: 60%; right: 15%; animation-delay: 2s; }
+        .note-3 { bottom: 30%; left: 20%; animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* Music Player Section */
+        .player-section {
+            padding: 100px 0;
+            background-color: var(--spotify-dark-gray);
+        }
+
+        .main-container {
+            display: flex;
+            height: 80vh;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background-color: var(--spotify-black);
+            padding: 20px 0;
+            border-right: 1px solid var(--spotify-gray);
+        }
+
+        .logo {
+            padding: 0 24px 18px;
+            margin-bottom: 18px;
+        }
+
+        .logo i {
+            color: var(--spotify-green);
+            font-size: 28px;
+            margin-right: 10px;
+        }
+
+        .logo h2 {
+            display: inline;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-item {
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            color: var(--spotify-white);
+            background-color: var(--spotify-gray);
+        }
+
+        .nav-item.active {
+            color: var(--spotify-white);
+            border-left-color: var(--spotify-green);
+        }
+
+        .nav-item i {
+            margin-right: 16px;
+            width: 24px;
+        }
+
+        .playlist-section {
+            margin-top: 24px;
+            border-top: 1px solid var(--spotify-gray);
+            padding-top: 20px;
+        }
+
+        .create-playlist {
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .create-playlist:hover {
+            color: var(--spotify-white);
+        }
+
+        .playlist-item {
+            padding: 8px 24px;
+            cursor: pointer;
+            color: var(--spotify-light-gray);
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .playlist-item:hover {
+            color: var(--spotify-white);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            background: linear-gradient(135deg, var(--spotify-gray) 0%, var(--spotify-dark-gray) 60%);
+            overflow-y: auto;
+            padding-bottom: 90px;
+        }
+
+        .top-bar {
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .nav-buttons button {
+            background: rgba(0, 0, 0, 0.7);
+            border: none;
+            color: var(--spotify-white);
+            padding: 8px;
+            margin-right: 16px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-buttons button:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: scale(1.05);
+        }
+
+        .user-menu {
+            background: rgba(0, 0, 0, 0.7);
+            border: none;
+            color: var(--spotify-white);
+            padding: 4px 8px;
+            border-radius: 23px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-menu:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .content-section {
+            padding: 16px 32px 32px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .greeting {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 24px;
+        }
+
+        .quick-picks {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+            margin-bottom: 48px;
+        }
+
+        .quick-pick-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            overflow: hidden;
+        }
+
+        .quick-pick-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .quick-pick-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+        }
+
+        .quick-pick-item span {
+            padding: 0 16px;
+            font-weight: bold;
+        }
+
+        .albums-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 24px;
+        }
+
+        .album-card {
+            background: var(--spotify-gray);
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .album-card:hover {
+            background: rgba(40, 40, 40, 0.8);
+            transform: translateY(-4px);
+        }
+
+        .album-card img {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .album-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+
+        .album-artist {
+            color: var(--spotify-light-gray);
+            font-size: 14px;
+        }
+
+        .play-button {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            background: var(--spotify-green);
+            border: none;
+            color: var(--spotify-black);
+            padding: 12px;
+            border-radius: 50%;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.3s;
+        }
+
+        .album-card:hover .play-button {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Bottom Player */
+        .bottom-player {
+            position: relative;
+            background: var(--spotify-gray);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 20px;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .now-playing {
+            display: flex;
+            align-items: center;
+            min-width: 180px;
+        }
+
+        .now-playing img {
+            width: 56px;
+            height: 56px;
+            border-radius: 4px;
+            margin-right: 14px;
+        }
+
+        .song-info h6 {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .song-info p {
+            margin: 0;
+            font-size: 11px;
+            color: var(--spotify-light-gray);
+        }
+
+        .like-button {
+            background: none;
+            border: none;
+            color: var(--spotify-light-gray);
+            margin-left: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .like-button:hover, .like-button.liked {
+            color: var(--spotify-green);
+        }
+
+        .player-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 722px;
+            width: 40%;
+        }
+
+        .control-buttons {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: var(--spotify-light-gray);
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 0 8px;
+        }
+
+        .control-btn:hover {
+            color: var(--spotify-white);
+            transform: scale(1.06);
+        }
+
+        .play-btn {
+            background: var(--spotify-white);
+            color: var(--spotify-black);
+            border-radius: 50%;
+            padding: 8px;
+            margin: 0 8px;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.06);
+            color: var(--spotify-black);
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .progress-time {
+            font-size: 11px;
+            color: var(--spotify-light-gray);
+            margin: 0 12px;
+        }
+
+        .progress {
+            background: rgba(255, 255, 255, 0.3);
+            height: 4px;
+            border-radius: 2px;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .progress-bar-fill {
+            background: var(--spotify-white);
+            height: 100%;
+            border-radius: 2px;
+            width: 35%;
+            position: relative;
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: -4px;
+            width: 12px;
+            height: 12px;
+            background: var(--spotify-white);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .progress:hover .progress-bar-fill::after {
+            opacity: 1;
+        }
+
+        .right-controls {
+            display: flex;
+            align-items: center;
+            min-width: 180px;
+            justify-content: flex-end;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            margin-left: 16px;
+        }
+
+        .volume-bar {
+            width: 93px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        .volume-fill {
+            height: 100%;
+            background: var(--spotify-white);
+            border-radius: 2px;
+            width: 70%;
+            position: relative;
+        }
+
+        .volume-fill::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: -4px;
+            width: 12px;
+            height: 12px;
+            background: var(--spotify-white);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .volume-bar:hover .volume-fill::after {
+            opacity: 1;
+        }
+
+        /* About Section */
+        .about-section {
+            padding: 100px 0;
+            background: linear-gradient(135deg, var(--spotify-black) 0%, var(--spotify-gray) 100%);
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px 30px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+            height: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(29, 185, 84, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--spotify-green);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h4 {
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .stats-section {
+            padding: 80px 0;
+            background-color: var(--spotify-green);
+            color: var(--spotify-black);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        /* Contact Section */
+        .contact-section {
+            padding: 100px 0;
+            background: linear-gradient(135deg, var(--spotify-gray) 0%, var(--spotify-black) 100%);
+        }
+
+        .contact-form {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--spotify-white);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--spotify-green);
+            color: var(--spotify-white);
+            box-shadow: 0 0 0 0.2rem rgba(29, 185, 84, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: var(--spotify-light-gray);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--spotify-black);
+            padding: 60px 0 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer h5 {
+            color: var(--spotify-white);
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .footer ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer ul li a {
+            color: var(--spotify-light-gray);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer ul li a:hover {
+            color: var(--spotify-green);
+        }
+
+        .social-icons {
+            font-size: 1.5rem;
+            margin-top: 20px;
+        }
+
+        .social-icons a {
+            color: var(--spotify-light-gray);
+            margin-right: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            color: var(--spotify-green);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 40px;
+            padding-top: 20px;
+            text-align: center;
+            color: var(--spotify-light-gray);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-content p {
+                font-size: 1.1rem;
+            }
+
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar .nav-text, .sidebar .logo h2 {
+                display: none;
+            }
+            
+            .now-playing, .right-controls {
+                min-width: auto;
+            }
+            
+            .player-controls {
+                width: 60%;
+            }
+
+            .main-container {
+                height: 60vh;
+            }
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--spotify-black);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--spotify-gray);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--spotify-light-gray);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#home">
+                <i class="fab fa-spotify"></i>
+                Spotify
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars text-white"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#player">Player</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex">
+                    <button class="btn btn-outline-spotify me-2">Log In</button>
+                    <button class="btn btn-spotify">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="floating-music-notes note-1">
+            <i class="fas fa-music"></i>
+        </div>
+        <div class="floating-music-notes note-2">
+            <i class="fas fa-headphones"></i>
+        </div>
+        <div class="floating-music-notes note-3">
+            <i class="fas fa-compact-disc"></i>
+        </div>
+        
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="hero-content">
+                        <h1 class="display-1">Music for Everyone</h1>
+                        <p class="lead">Millions of songs. No credit card needed.</p>
+                        <div class="mt-4">
+                            <button class="btn btn-spotify btn-lg me-3">Get Spotify Free</button>
+                            <button class="btn btn-outline-spotify btn-lg">Learn More</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&h=400&fit=crop&crop=center" 
+                         class="img-fluid rounded-3 shadow-lg" alt="Music Experience">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Music Player Section -->
+    <section id="player" class="player-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-4 mb-3">Experience Spotify</h2>
+                <p class="lead">Listen to your favorite music with our premium player</p>
+            </div>
+            
+            <div class="main-container">
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <div class="logo">
+                        <i class="fab fa-spotify"></i>
+                        <h2>Spotify</h2>
+                    </div>
+                    
+                    <div class="nav-item active">
+                        <i class="fas fa-home"></i>
+                        <span class="nav-text">Home</span>
+                    </div>
+                    
+                    <div class="nav-item">
+                        <i class="fas fa-search"></i>
+                        <span class="nav-text">Search</span>
+                    </div>
+                    
+                    <div class="nav-item">
+                        <i class="fas fa-list"></i>
+                        <span class="nav-text">Your Library</span>
+                    </div>
+                    
+                    <div class="playlist-section">
+                        <div class="create-playlist">
+                            <i class="fas fa-plus-square"></i>
+                            <span class="nav-text">Create Playlist</span>
+                        </div>
+                        
+                        <div class="create-playlist">
+                            <i class="fas fa-heart"></i>
+                            <span class="nav-text">Liked Songs</span>
+                        </div>
+                        
+                        <div class="playlist-item">My Playlist #1</div>
+                        <div class="playlist-item">Discover Weekly</div>
+                        <div class="playlist-item">Release Radar</div>
+                        <div class="playlist-item">Chill Hits</div>
+                        <div class="playlist-item">Your Top Songs 2024</div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="main-content">
+                    <div class="top-bar">
+                        <div class="nav-buttons">
+                            <button><i class="fas fa-chevron-left"></i></button>
+                            <button><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                        
+                        <button class="user-menu">
+                            <i class="fas fa-user-circle"></i> Your Name
+                        </button>
+                    </div>
+
+                    <div class="content-section">
+                        <h1 class="greeting">Good evening</h1>
+                        
+                        <div class="quick-picks">
+                            <div class="quick-pick-item">
+                                <img src="https://images.unsplash.com/photo-1611348586804-61bf6c080437?w=80&h=80&fit=crop&crop=center" alt="Liked Songs">
+                                <span>Liked Songs</span>
+                            </div>
+                            <div class="quick-pick-item">
+                                <img src="https://images.unsplash.com/photo-1571974599782-87ff7d3013ee?w=80&h=80&fit=crop&crop=center" alt="Discover Weekly">
+                                <span>Discover Weekly</span>
+                            </div>
+                            <div class="quick-pick-item">
+                                <img src="https://images.unsplash.com/photo-1520872024865-3ff2805d8bb9?w=80&h=80&fit=crop&crop=center" alt="Release Radar">
+                                <span>Release Radar</span>
+                            </div>
+                            <div class="quick-pick-item">
+                                <img src="https://images.unsplash.com/photo-1556075798-4825dfaaf498?w=80&h=80&fit=crop&crop=center" alt="Chill Hits">
+                                <span>Chill Hits</span>
+                            </div>
+                        </div>
+
+                        <h2 class="section-title">Recently played</h2>
+                        <div class="albums-grid">
+                            <div class="album-card">
+                                <img src="https://images.unsplash.com/photo-1477233534935-f5e6fe7c1159?w=200&h=200&fit=crop&crop=center" alt="Album">
+                                <div class="album-title">Pop Sensation</div>
+                                <div class="album-artist">Taylor Swift, Ed Sheeran, Ariana Grande</div>
+                                <button class="play-button"><i class="fas fa-play"></i></button>
+                            </div>
+                            
+                            <div class="album-card">
+                                <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=200&fit=crop&crop=center" alt="Album">
+                                <div class="album-title">Lo-fi Coffee Shop</div>
+                                <div class="album-artist">Chilled Cow, Lo-fi Girl, Study Vibes</div>
+                                <button class="play-button"><i class="fas fa-play"></i></button>
+                            </div>
+                            
+                            <div class="album-card">
+                                <img src="https://images.unsplash.com/photo-1571974599782-87ff7d3013ee?w=200&h=200&fit=crop&crop=center" alt="Album">
+                                <div class="album-title">Hip Hop Heat</div>
+                                <div class="album-artist">Drake, Kendrick Lamar, Travis Scott</div>
+                                <button class="play-button"><i class="fas fa-play"></i></button>
+                            </div>
+                            
+                            <div class="album-card">
+                                <img src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=200&h=200&fit=crop&crop=center" alt="Album">
+                                <div class="album-title">Electronic Pulse</div>
+                                <div class="album-artist">Calvin Harris, David Guetta, Skrillex</div>
+                                <button class="play-button"><i class="fas fa-play"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Player -->
+            <div class="bottom-player">
+                <div class="now-playing">
+                    <img src="https://images.unsplash.com/photo-1571330735066-03aaa9429d89?w=56&h=56&fit=crop&crop=center" alt="Current Song">
+                    <div class="song-info">
+                        <h6>Blinding Lights</h6>
+                        <p>The Weeknd</p>
+                    </div>
+                    <button class="like-button">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+
+                <div class="player-controls">
+                    <div class="control-buttons">
+                        <button class="control-btn">
+                            <i class="fas fa-random"></i>
+                        </button>
+                        <button class="control-btn">
+                            <i class="fas fa-step-backward"></i>
+                        </button>
+                        <button class="control-btn play-btn">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <button class="control-btn">
+                            <i class="fas fa-step-forward"></i>
+                        </button>
+                        <button class="control-btn">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <span class="progress-time">1:24</span>
+                        <div class="progress">
+                            <div class="progress-bar-fill"></div>
+                        </div>
+                        <span class="progress-time">3:55</span>
+                    </div>
+                </div>
+
+                <div class="right-controls">
+                    <button class="control-btn">
+                        <i class="fas fa-list"></i>
+                    </button>
+                    <button class="control-btn">
+                        <i class="fas fa-desktop"></i>
+                    </button>
+                    <div class="volume-control">
+                        <button class="control-btn">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                        <div class="volume-bar">
+                            <div class="volume-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-4 mb-3">Why Choose Spotify?</h2>
+                <p class="lead">Discover the features that make Spotify the world's most popular music platform</p>
+            </div>
+            
+            <div class="row g-4 mb-5">
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-music"></i>
+                        </div>
+                        <h4>100M+ Songs</h4>
+                        <p>Access millions of songs from your favorite artists and discover new music from around the world.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <h4>Download & Listen Offline</h4>
+                        <p>Download your favorite playlists and listen anywhere, even without an internet connection.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-ban"></i>
+                        </div>
+                        <h4>No Ad Interruptions</h4>
+                        <p>Enjoy your music without interruptions. Listen to your favorite songs ad-free with Premium.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h4>Play Everywhere</h4>
+                        <p>Listen on your phone, tablet, computer, smart speakers, TV, car, and more.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <h4>Personalized Playlists</h4>
+                        <p>Get playlists and recommendations based on your listening habits and music taste.</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h4>Share & Connect</h4>
+                        <p>Share your favorite music with friends and discover what they're listening to.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="stat-item">
+                        <div class="stat-number">456M+</div>
+                        <div class="stat-label">Monthly Active Users</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="stat-item">
+                        <div class="stat-number">100M+</div>
+                        <div class="stat-label">Songs Available</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="stat-item">
+                        <div class="stat-number">180+</div>
+                        <div class="stat-label">Countries</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="stat-item">
+                        <div class="stat-number">4B+</div>
+                        <div class="stat-label">Playlists Created</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 mb-5">
+                    <h2 class="display-4 mb-4">Get in Touch</h2>
+                    <p class="lead mb-4">Have questions about Spotify? We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
+                    
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-envelope text-success me-3 fs-4"></i>
+                            <span>support@spotify.com</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-phone text-success me-3 fs-4"></i>
+                            <span>+1 (555) 123-4567</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-map-marker-alt text-success me-3 fs-4"></i>
+                            <span>New York, NY 10012, US</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="contact-form">
+                        <form>
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Your Name</label>
+                                <input type="text" class="form-control" id="name" placeholder="Enter your name">
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" placeholder="Enter your email">
+                            </div>
+                            <div class="mb-3">
+                                <label for="subject" class="form-label">Subject</label>
+                                <input type="text" class="form-control" id="subject" placeholder="Message subject">
+                            </div>
+                            <div class="mb-3">
+                                <label for="message" class="form-label">Message</label>
+                                <textarea class="form-control" id="message" rows="5" placeholder="Your message"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-spotify btn-lg w-100">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5>Company</h5>
+                    <ul>
+                        <li><a href="#">About</a></li>
+                        <li><a href="#">Jobs</a></li>
+                        <li><a href="#">For the Record</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5>Communities</h5>
+                    <ul>
+                        <li><a href="#">For Artists</a></li>
+                        <li><a href="#">Developers</a></li>
+                        <li><a href="#">Advertising</a></li>
+                        <li><a href="#">Investors</a></li>
+                        <li><a href="#">Vendors</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5>Useful Links</h5>
+                    <ul>
+                        <li><a href="#">Support</a></li>
+                        <li><a href="#">Web Player</a></li>
+                        <li><a href="#">Free Mobile App</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5>Follow Us</h5>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <p>&copy; 2024 Spotify AB. All rights reserved.</p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <a href="#" class="text-muted me-3">Privacy Policy</a>
+                        <a href="#" class="text-muted me-3">Terms of Service</a>
+                        <a href="#" class="text-muted">Cookies</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar-custom');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Player functionality
+        let isPlaying = false;
+        let isLiked = false;
+        let currentTime = 84; // 1:24 in seconds
+        let duration = 235; // 3:55 in seconds
+
+        // Play/Pause functionality
+        document.querySelectorAll('.play-btn, .play-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const playIcon = document.querySelector('.play-btn i');
+                
+                if (isPlaying) {
+                    playIcon.className = 'fas fa-play';
+                    isPlaying = false;
+                } else {
+                    playIcon.className = 'fas fa-pause';
+                    isPlaying = true;
+                }
+            });
+        });
+
+        // Like button functionality
+        document.querySelector('.like-button').addEventListener('click', function() {
+            const heartIcon = this.querySelector('i');
+            
+            if (isLiked) {
+                heartIcon.className = 'far fa-heart';
+                this.classList.remove('liked');
+                isLiked = false;
+            } else {
+                heartIcon.className = 'fas fa-heart';
+                this.classList.add('liked');
+                isLiked = true;
+            }
+        });
+
+        // Sidebar navigation
+        document.querySelectorAll('.sidebar .nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelector('.sidebar .nav-item.active').classList.remove('active');
+                this.classList.add('active');
+            });
+        });
+
+        // Quick picks functionality
+        document.querySelectorAll('.quick-pick-item').forEach(item => {
+            item.addEventListener('click', function() {
+                console.log('Playing:', this.querySelector('span').textContent);
+            });
+        });
+
+        // Album card functionality
+        document.querySelectorAll('.album-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const title = this.querySelector('.album-title').textContent;
+                console.log('Playing album:', title);
+            });
+        });
+
+        // Progress bar click functionality
+        document.querySelector('.progress').addEventListener('click', function(e) {
+            const rect = this.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            const newTime = Math.floor(duration * percent);
+            
+            currentTime = newTime;
+            updateProgressBar();
+        });
+
+        // Volume control
+        document.querySelector('.volume-bar').addEventListener('click', function(e) {
+            const rect = this.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            
+            document.querySelector('.volume-fill').style.width = (percent * 100) + '%';
+        });
+
+        // Update progress bar
+        function updateProgressBar() {
+            const percent = (currentTime / duration) * 100;
+            document.querySelector('.progress-bar-fill').style.width = percent + '%';
+            
+            const minutes = Math.floor(currentTime / 60);
+            const seconds = currentTime % 60;
+            document.querySelector('.progress-time').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Simulate progress when playing
+        setInterval(() => {
+            if (isPlaying && currentTime < duration) {
+                currentTime += 1;
+                updateProgressBar();
+            }
+        }, 1000);
+
+        // Control buttons functionality
+        document.querySelector('.fa-step-backward').parentElement.addEventListener('click', function() {
+            console.log('Previous track');
+        });
+
+        document.querySelector('.fa-step-forward').parentElement.addEventListener('click', function() {
+            console.log('Next track');
+        });
+
+        document.querySelector('.fa-random').parentElement.addEventListener('click', function() {
+            this.classList.toggle('active');
+            console.log('Shuffle toggled');
+        });
+
+        document.querySelector('.fa-redo').parentElement.addEventListener('click', function() {
+            this.classList.toggle('active');
+            console.log('Repeat toggled');
+        });
+
+        // Contact form submission
+        document.querySelector('.contact-form form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your message! We\'ll get back to you soon.');
+            this.reset();
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Initialize progress bar
+        updateProgressBar();
+
+        // Animate stats when they come into view
+        const observerOptions = {
+            threshold: 0.5
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const statNumbers = entry.target.querySelectorAll('.stat-number');
+                    statNumbers.forEach(stat => {
+                        const finalValue = stat.textContent;
+                        stat.textContent = '0';
+                        
+                        // Simple counter animation
+                        let current = 0;
+                        const increment = parseInt(finalValue) / 50;
+                        const timer = setInterval(() => {
+                            current += increment;
+                            if (current >= parseInt(finalValue)) {
+                                stat.textContent = finalValue;
+                                clearInterval(timer);
+                            } else {
+                                stat.textContent = Math.floor(current) + (finalValue.includes('M') ? 'M+' : finalValue.includes('B') ? 'B+' : '+');
+                            }
+                        }, 50);
+                    });
+                }
+            });
+        }, observerOptions);
+
+        // Observe stats section
+        const statsSection = document.querySelector('.stats-section');
+        if (statsSection) {
+            observer.observe(statsSection);
+        }
+    </script>
+</body>
+</html>
